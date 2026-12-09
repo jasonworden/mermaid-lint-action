@@ -2,5 +2,7 @@ node_modules/
 .DS_Store
 .worktrees/
 
+# The bundle is committed; re-include dist/ in case a global gitignore drops it.
+!dist/
 # ncc emits this next to the bundle; the bundle itself is committed.
 dist/licenses.txt

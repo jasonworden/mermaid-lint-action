@@ -15,8 +15,8 @@ const { resolve } = require('node:path');
 // rather than hard-coded, so editing a fixture cannot put this out of date.
 
 const root = resolve(__dirname, '..', '..');
-const BUNDLE = resolve(root, 'dist', 'index.js');
-const PINNED_CLI = '^0.35.1';
+const BUNDLE = resolve(root, 'dist', 'index.mjs');
+const PINNED_CLI = '^0.53.2';
 
 /**
  * Finds a line inside the fixture's mermaid block.

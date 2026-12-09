@@ -1,20 +1,20 @@
 {
   "name": "mermaid-lint-action",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "GitHub Action — validate Mermaid diagrams with inline PR annotations",
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "build": "ncc build src/index.js -o dist --license licenses.txt",
+    "build": "ncc build src/index.mjs -o dist --license licenses.txt",
     "verify-dist": "npm run build && node scripts/verify-dist.js",
     "test": "node --test \"test/*.test.js\"",
     "test:integration": "node --test \"test/integration/*.test.js\""
   },
   "dependencies": {
-    "@actions/core": "^2.0.3",
-    "@actions/exec": "^2.0.0"
+    "@actions/core": "^3.0.1",
+    "@actions/exec": "^3.0.0"
   },
   "devDependencies": {
-    "@vercel/ncc": "^0.38.0"
+    "@vercel/ncc": "^0.45.0"
   }
 }

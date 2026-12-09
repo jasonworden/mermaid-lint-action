@@ -1,8 +1,7 @@
-'use strict';
-const core = require('@actions/core');
-const exec = require('@actions/exec');
-const { buildAnnotations } = require('./annotate.js');
-const { buildNpxArgs, readSummary, formatSummary } = require('./cli.js');
+import * as core from '@actions/core';
+import * as exec from '@actions/exec';
+import { buildAnnotations } from './annotate.js';
+import { buildNpxArgs, readSummary, formatSummary } from './cli.js';
 
 async function run() {
   // No trim: buildNpxArgs splits on whitespace and drops empties.

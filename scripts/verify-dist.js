@@ -4,7 +4,7 @@
 /**
  * Fails if the committed bundle differs from a fresh build of src/.
  *
- * GitHub runs dist/index.js directly rather than installing dependencies, so a
+ * GitHub runs dist/index.mjs directly rather than installing dependencies, so a
  * stale bundle ships source changes that silently never take effect. Run via
  * `npm run verify-dist`, which builds first.
  *
