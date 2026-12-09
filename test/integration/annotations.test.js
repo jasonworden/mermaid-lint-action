@@ -16,7 +16,7 @@ const { resolve } = require('node:path');
 
 const root = resolve(__dirname, '..', '..');
 const BUNDLE = resolve(root, 'dist', 'index.mjs');
-const PINNED_CLI = '^0.35.1';
+const PINNED_CLI = '^0.53.2';
 
 /**
  * Finds a line inside the fixture's mermaid block.

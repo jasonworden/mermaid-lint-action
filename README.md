@@ -49,13 +49,20 @@ The action shells out to `@mermaid-lint/cli`, reads its JSON report, and
 converts each finding into a GitHub annotation anchored to the right source
 line. The CLI's exit code — not the annotation count — decides pass or fail.
 
+### Node.js
+
+The action itself runs on GitHub's bundled Node 24 runtime. The CLI it starts
+with `npx` uses whatever `node` is on the runner's `PATH`, and needs **Node 22
+or newer**. GitHub-hosted runners already satisfy this; if your job runs
+`actions/setup-node` before this step, pick 22 or later.
+
 ## Inputs
 
 | Input | Required | Default | Description |
 |---|---|---|---|
 | `files` | No | *(git-tracked *.md / *.mmd / *.mdx)* | Space-separated glob patterns to validate |
 | `strict` | No | `false` | Pass `--strict`, promoting advisory warnings to failures |
-| `version` | No | `^0.35.1` | npm version range for `@mermaid-lint/cli` |
+| `version` | No | `^0.53.2` | npm version range for `@mermaid-lint/cli` |
 | `working-directory` | No | `.` | Directory to run mermaid-lint from |
 
 ### About `version`

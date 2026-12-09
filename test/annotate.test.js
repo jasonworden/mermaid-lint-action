@@ -4,9 +4,11 @@ const assert = require('node:assert/strict');
 const { buildAnnotations } = require('../src/annotate.js');
 
 // ---------------------------------------------------------------------------
-// Line-number conventions, captured from real `@mermaid-lint/cli@0.35.1` output.
+// Line-number conventions. The CLI has changed these twice (see CONVENTIONS in
+// src/annotate.js); buildAnnotations picks one from `results.version`.
 //
-// The CLI reports two different offsets and they do NOT agree:
+// Legacy, captured from real `@mermaid-lint/cli@0.35.1` output. The CLI
+// reports two different offsets and they do NOT agree:
 //
 //   error.line    0-indexed within the diagram body
 //   warning.line  1-indexed within the diagram body
@@ -82,7 +84,7 @@ const clean = {
  * Wraps diagrams in the surrounding result shape, so each edge-case test below
  * shows only the diagram it is actually about.
  */
-const resultOf = (path, ...diagrams) => ({ files: [{ path, diagrams }], summary: {} });
+const resultOf = (path, ...diagrams) => ({ version: '0.35.1', files: [{ path, diagrams }], summary: {} });
 
 test('clean result produces no annotations', () => {
   const { errors, warnings } = buildAnnotations(clean);
@@ -157,6 +159,7 @@ test('result with no files array does not throw', () => {
 
 test('multiple files and diagrams all annotated in order', () => {
   const multi = {
+    version: '0.35.1',
     files: [
       {
         path: 'a.md',
@@ -192,4 +195,42 @@ test('errors and warnings on the same diagram are both reported', () => {
   assert.equal(errors[0].startLine, 12); // 10 + 1 + 1
   assert.equal(warnings.length, 1);
   assert.equal(warnings[0].startLine, 12); // 10 + 2
+});
+
+// ---------------------------------------------------------------------------
+// Newer CLI conventions. Payloads mirror real output for test/fixtures/
+// invalid.md (fence 10, `->` on 14) and warning.md (fence 11, duplicate on 14).
+// ---------------------------------------------------------------------------
+
+const fixtureError = (version, line) =>
+  ({ version, files: [{ path: 'invalid.md', diagrams: [{ line: 10, ok: false, warnings: [], error: { message: 'bad', line } }] }] });
+const fixtureWarning = (version, line) =>
+  ({ version, files: [{ path: 'warning.md', diagrams: [{ line: 11, ok: true, warnings: [{ rule: 'duplicate-ids', message: 'm', line }] }] }] });
+
+test('0.36.0 – 0.42.1: error.line is 0-indexed in the file', () => {
+  assert.equal(buildAnnotations(fixtureError('0.36.0', 13)).errors[0].startLine, 14);
+  assert.equal(buildAnnotations(fixtureError('0.42.1', 13)).errors[0].startLine, 14);
+});
+
+test('0.36.0 – 0.42.1: warning.line is 1-indexed in the file', () => {
+  assert.equal(buildAnnotations(fixtureWarning('0.36.0', 14)).warnings[0].startLine, 14);
+});
+
+test('>= 0.42.2: error.line and warning.line are both file line numbers', () => {
+  assert.equal(buildAnnotations(fixtureError('0.42.2', 14)).errors[0].startLine, 14);
+  assert.equal(buildAnnotations(fixtureError('0.53.2', 14)).errors[0].startLine, 14);
+  assert.equal(buildAnnotations(fixtureWarning('0.53.2', 14)).warnings[0].startLine, 14);
+});
+
+test('a future major version uses the current convention', () => {
+  assert.equal(buildAnnotations(fixtureError('1.0.0', 14)).errors[0].startLine, 14);
+});
+
+test('missing or unparseable version is treated as the current convention', () => {
+  assert.equal(buildAnnotations(fixtureError(undefined, 14)).errors[0].startLine, 14);
+  assert.equal(buildAnnotations(fixtureError('dev', 14)).errors[0].startLine, 14);
+});
+
+test('newer CLI with no error.line still falls back to the fence', () => {
+  assert.equal(buildAnnotations(fixtureError('0.53.2', undefined)).errors[0].startLine, 10);
 });
