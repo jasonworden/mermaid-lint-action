@@ -32,7 +32,7 @@ jobs:
 ```mermaid
 flowchart TD
     A[Workflow step] --> B[action.yml]
-    B --> C[dist/index.js]
+    B --> C[dist/index.mjs]
     C --> D[npx @mermaid-lint/cli --format json]
     D --> E{Parsed OK?}
     E -->|no| F[Report unexpected output]
