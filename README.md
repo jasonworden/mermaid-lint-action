@@ -1,8 +1,10 @@
 # mermaid-lint-action
 
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-mermaid--lint-blue?logo=github)](https://github.com/marketplace/actions/mermaid-lint)
+
 Validate Mermaid diagrams in your CI pipeline with **inline PR annotations** — errors appear directly on the diff lines where they occur.
 
-**[mermaid-lint →](https://github.com/jasonworden/mermaid-lint)**
+**[mermaid-lint →](https://github.com/jasonworden/mermaid-lint)** · [GitHub Marketplace listing](https://github.com/marketplace/actions/mermaid-lint)
 
 ## Usage
 
