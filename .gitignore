@@ -6,3 +6,6 @@ node_modules/
 !dist/
 # ncc emits this next to the bundle; the bundle itself is committed.
 dist/licenses.txt
+
+# Superpowers working docs (specs and plans) stay local
+docs/superpowers/
