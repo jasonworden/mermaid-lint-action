@@ -9,3 +9,22 @@ dist/licenses.txt
 
 # Superpowers working docs (specs and plans) stay local
 docs/superpowers/
+
+# Secrets (keep the example file)
+.env
+.env.*
+!.env.example
+
+# direnv (per-machine account setup)
+.envrc
+
+# Agent and local tooling
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+.superpowers/
+.playwright-mcp/
+
+# Misc
+*.tsbuildinfo
+*.log
