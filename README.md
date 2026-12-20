@@ -162,6 +162,13 @@ this repo, so nothing here can enforce or detect it.
 Bumping the major version starts a new alias (`v2`) and leaves the previous one
 pinned to its last release, so existing `@v1` consumers keep working.
 
+## Maintainer
+
+Created and maintained by [Jason Worden](https://github.com/jasonworden) as part
+of [mermaid-lint](https://github.com/jasonworden/mermaid-lint). Contributions
+and [issues](https://github.com/jasonworden/mermaid-lint-action/issues) are welcome.
+If it saves you time, you can sponsor the work on [GitHub Sponsors](https://github.com/sponsors/jasonworden) or [Ko-fi](https://ko-fi.com/jasonworden).
+
 ## License
 
 [MIT](LICENSE)
