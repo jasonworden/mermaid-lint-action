@@ -167,7 +167,7 @@ pinned to its last release, so existing `@v1` consumers keep working.
 Created and maintained by [Jason Worden](https://github.com/jasonworden) as part
 of [mermaid-lint](https://github.com/jasonworden/mermaid-lint). Contributions
 and [issues](https://github.com/jasonworden/mermaid-lint-action/issues) are welcome.
-If it saves you time, you can [support the work on Ko-fi](https://ko-fi.com/jasonworden).
+If it saves you time, you can sponsor the work on [GitHub Sponsors](https://github.com/sponsors/jasonworden) or [Ko-fi](https://ko-fi.com/jasonworden).
 
 ## License
 
