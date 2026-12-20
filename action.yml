@@ -22,9 +22,9 @@ inputs:
       npm version range for @mermaid-lint/cli. Pinned by default so a floating
       action ref such as @v1 stays reproducible. Set to an empty string to
       always pull the latest release. Note the CLI is still 0.x, where npm
-      reads a caret as patch-only — ^0.75.0 means >=0.75.0 <0.76.0.
+      reads a caret as patch-only — ^0.84.1 means >=0.84.1 <0.85.0.
     required: false
-    default: '^0.75.0'
+    default: '^0.84.1'
   working-directory:
     description: 'Directory to run mermaid-lint from. Defaults to repo root.'
     required: false
