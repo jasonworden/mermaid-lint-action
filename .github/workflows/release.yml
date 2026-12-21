@@ -8,8 +8,18 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: write
+# Nothing by default; each job below asks for what it needs.
+permissions: {}
+
+# Three jobs, so that nothing from the repository's dependencies runs with a
+# token that can write tags:
+#
+#   check    read-only. Is this version tagged yet?
+#   verify   read-only. Installs, tests and rebuilds the bundle.
+#   release  contents: write. Installs and runs nothing: it only creates the
+#            release and moves the major alias, which every `@v1` consumer
+#            runs. Actions are pinned to commit SHAs, with the version in a
+#            comment.
 
 concurrency:
   group: release
@@ -20,12 +30,16 @@ jobs:
     name: Is this version released yet?
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
     outputs:
       needed: ${{ steps.check.outputs.needed }}
       tag: ${{ steps.check.outputs.tag }}
       major: ${{ steps.check.outputs.major }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Keyed on whether the tag already exists rather than on a HEAD^ diff.
       # A HEAD^ comparison assumes main advances exactly one commit per merge,
@@ -50,19 +64,24 @@ jobs:
             } >> "$GITHUB_OUTPUT"
           fi
 
-  release:
-    name: Tag, release, and move the major alias
+  verify:
+    name: Test and rebuild the bundle
     runs-on: ubuntu-latest
     needs: check
     if: needs.check.outputs.needed == 'true'
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      # No cache: a release shouldn't restore one that another run wrote.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
+          package-manager-cache: false
 
       - run: npm ci
 
@@ -73,6 +92,19 @@ jobs:
       - run: npm run verify-dist
 
       - run: npm run test:integration
+
+  release:
+    name: Tag, release, and move the major alias
+    runs-on: ubuntu-latest
+    needs: [check, verify]
+    if: needs.check.outputs.needed == 'true'
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the release and its tag, move the major alias
+    steps:
+      # Keeps the token in .git/config: the last step pushes the alias tag
+      # with it. Nothing else runs in this job.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked] the alias push below needs the token
 
       # Creates the tag and the release in one call, so a failure leaves neither
       # behind and a re-run starts clean.

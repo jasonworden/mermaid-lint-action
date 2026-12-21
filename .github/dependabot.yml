@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # The workflows pin each action to a commit SHA; this keeps the pins and
+  # their version comments current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Let a new release age a week before proposing it, so a bad or compromised
+    # one is usually pulled first.
+    cooldown:
+      default-days: 7
