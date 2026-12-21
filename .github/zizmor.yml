@@ -1,0 +1,7 @@
+# zizmor config: https://docs.zizmor.sh/configuration/
+rules:
+  # It asks for the `$/` self-repository syntax, which actionlint does not
+  # accept yet. `./` works the same here: checkout runs first in the job.
+  self-repository:
+    ignore:
+      - ci.yml
