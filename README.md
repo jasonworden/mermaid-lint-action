@@ -64,7 +64,7 @@ or newer**. GitHub-hosted runners already satisfy this; if your job runs
 |---|---|---|---|
 | `files` | No | *(git-tracked *.md / *.mmd / *.mdx)* | Space-separated glob patterns to validate |
 | `strict` | No | `false` | Pass `--strict`, promoting advisory warnings to failures |
-| `version` | No | `^0.84.1` | npm version range for `@mermaid-lint/cli` |
+| `version` | No | `^0.86.1` | npm version range for `@mermaid-lint/cli` |
 | `working-directory` | No | `.` | Directory to run mermaid-lint from |
 
 ### About `version`
