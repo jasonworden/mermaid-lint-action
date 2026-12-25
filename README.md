@@ -111,6 +111,37 @@ Errors appear as inline annotations on the PR diff:
 docs/api.md:42: error: Expecting 'SPACE', got: '->'
 ```
 
+## Status badge
+
+GitHub gives every workflow file a badge showing its latest result on your
+default branch. A badge covers a whole workflow file, not one job or step, so
+give this action a workflow of its own, such as `.github/workflows/mermaid.yml`:
+
+```yaml
+name: mermaid-lint
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  mermaid:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jasonworden/mermaid-lint-action@v1
+```
+
+Then add the badge to your README, with `OWNER/REPO` replaced:
+
+```markdown
+[![mermaid-lint](https://img.shields.io/github/actions/workflow/status/OWNER/REPO/mermaid.yml?branch=main&label=mermaid-lint&logo=mermaid)](https://github.com/OWNER/REPO/actions/workflows/mermaid.yml)
+```
+
+The badge works the same without this action, and the
+[mermaid-lint docs](https://github.com/jasonworden/mermaid-lint/blob/main/docs/ci-and-precommit.md#status-badge)
+show GitHub's plain badge and a workflow that runs the CLI directly.
+
 ## Requirements
 
 Requires Node.js 24 (provided by the GitHub-hosted runners).
