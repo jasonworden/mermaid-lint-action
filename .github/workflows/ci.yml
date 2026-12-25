@@ -84,7 +84,9 @@ jobs:
 
       # Uses the action from this checkout rather than a published ref, so the
       # code under review is what actually runs. Both cases live in one job so
-      # the second npx invocation hits the first one's warm cache.
+      # the second npx invocation hits the first one's warm cache. mermaid.yml
+      # reports this step's outcome on main as the README's mermaid-lint badge,
+      # finding it by this job's and this step's names: rename either there too.
       - name: Lint the README and the clean fixture
         uses: ./
         with:
