@@ -5,9 +5,10 @@ const CLI_PACKAGE = '@mermaid-lint/cli';
 /**
  * Builds the argv handed to `npx`.
  *
- * `version` is pinned by default (see action.yml) so that a floating action ref
- * like `@v1` resolves to a predictable CLI. Passing an empty string opts back
- * into "whatever npm says is latest".
+ * `version` defaults to one exact CLI release (see action.yml), so an action
+ * pinned to a commit or a tag always runs the same linter. A range is passed
+ * through to npm as given, and an empty string opts back into "whatever npm
+ * says is latest".
  *
  * @param {{files?: string, strict?: boolean, version?: string}} opts
  * @returns {string[]}

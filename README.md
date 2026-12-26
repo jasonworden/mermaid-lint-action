@@ -65,15 +65,26 @@ or newer**. GitHub-hosted runners already satisfy this; if your job runs
 |---|---|---|---|
 | `files` | No | *(git-tracked *.md / *.mmd / *.mdx)* | Space-separated glob patterns to validate |
 | `strict` | No | `false` | Pass `--strict`, promoting advisory warnings to failures |
-| `version` | No | `^0.86.1` | npm version range for `@mermaid-lint/cli` |
+| `version` | No | `0.86.2` | Version of `@mermaid-lint/cli` to run (an exact version or an npm range) |
 | `working-directory` | No | `.` | Directory to run mermaid-lint from |
 
 ### About `version`
 
-The CLI is pinned by default so that a floating action ref like `@v1` stays
-reproducible — otherwise a new CLI release could change the outcome of a build
-whose own inputs never moved. To track the latest CLI instead, pass an empty
-string:
+The default is one exact CLI release, not a range. An action pinned to a commit
+SHA or a release tag therefore always runs the same linter, and a new CLI
+release cannot change the outcome of a build whose own inputs never moved.
+Each action release moves the default to the current CLI, so `@v1` still
+follows along, one action release at a time.
+
+To take CLI patch releases as they are published, pass a range:
+
+```yaml
+- uses: jasonworden/mermaid-lint-action@v1
+  with:
+    version: '^0.86.2'
+```
+
+To track the latest CLI instead, pass an empty string:
 
 ```yaml
 - uses: jasonworden/mermaid-lint-action@v1
