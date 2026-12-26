@@ -17,6 +17,10 @@ inputs:
       already fail the run without this.
     required: false
     default: 'false'
+  # The default is an exact version on purpose, never a range. The CLI is
+  # fetched with npx when the job runs, so a range would let a workflow that
+  # pins this action to a commit SHA run a different linter from one day to
+  # the next. Bump it in a release of its own when a new CLI is published.
   version:
     description: >
       Version of @mermaid-lint/cli to run. The default is one exact release,

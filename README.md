@@ -76,6 +76,15 @@ release cannot change the outcome of a build whose own inputs never moved.
 Each action release moves the default to the current CLI, so `@v1` still
 follows along, one action release at a time.
 
+Why not a range: the action starts the CLI with `npx`, which resolves a range
+when the job runs. Under `^0.86.1` a workflow pinned to a commit SHA of this
+action would still have run whichever `0.86.x` npm served that day, so the pin
+covered the wrapper and not the program that decides whether a diagram is
+valid. npm has no commit pin for a package run this way, but a published
+version cannot be replaced, so an exact version is the counterpart of the SHA
+pin. The CLI's own dependencies are still resolved by npm at run time; of
+those, `mermaid`, which gives the verdict, is pinned exactly by the CLI.
+
 To take CLI patch releases as they are published, pass a range:
 
 ```yaml
