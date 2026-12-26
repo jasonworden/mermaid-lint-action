@@ -17,14 +17,20 @@ inputs:
       already fail the run without this.
     required: false
     default: 'false'
+  # The default is an exact version on purpose, never a range. The CLI is
+  # fetched with npx when the job runs, so a range would let a workflow that
+  # pins this action to a commit SHA run a different linter from one day to
+  # the next. Bump it in a release of its own when a new CLI is published.
   version:
     description: >
-      npm version range for @mermaid-lint/cli. Pinned by default so a floating
-      action ref such as @v1 stays reproducible. Set to an empty string to
-      always pull the latest release. Note the CLI is still 0.x, where npm
-      reads a caret as patch-only — ^0.86.1 means >=0.86.1 <0.87.0.
+      Version of @mermaid-lint/cli to run. The default is one exact release,
+      so an action pinned to a commit SHA or a release tag always runs the
+      same linter; a new CLI release reaches you with a new action release.
+      An npm range such as ^0.86.2 is accepted too (the CLI is still 0.x,
+      where a caret is patch-only). Set to an empty string to always pull
+      the latest release.
     required: false
-    default: '^0.86.1'
+    default: '0.86.2'
   working-directory:
     description: 'Directory to run mermaid-lint from. Defaults to repo root.'
     required: false
