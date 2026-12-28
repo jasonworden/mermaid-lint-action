@@ -26,11 +26,11 @@ inputs:
       Version of @mermaid-lint/cli to run. The default is one exact release,
       so an action pinned to a commit SHA or a release tag always runs the
       same linter; a new CLI release reaches you with a new action release.
-      An npm range such as ^0.86.2 is accepted too (the CLI is still 0.x,
+      An npm range such as ^0.86.3 is accepted too (the CLI is still 0.x,
       where a caret is patch-only). Set to an empty string to always pull
       the latest release.
     required: false
-    default: '0.86.2'
+    default: '0.86.3'
   working-directory:
     description: 'Directory to run mermaid-lint from. Defaults to repo root.'
     required: false
