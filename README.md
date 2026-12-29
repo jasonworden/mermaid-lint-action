@@ -65,7 +65,7 @@ or newer**. GitHub-hosted runners already satisfy this; if your job runs
 |---|---|---|---|
 | `files` | No | *(git-tracked *.md / *.mmd / *.mdx)* | Space-separated glob patterns to validate |
 | `strict` | No | `false` | Pass `--strict`, promoting advisory warnings to failures |
-| `version` | No | `0.86.3` | Version of `@mermaid-lint/cli` to run (an exact version or an npm range) |
+| `version` | No | `0.88.0` | Version of `@mermaid-lint/cli` to run (an exact version or an npm range) |
 | `working-directory` | No | `.` | Directory to run mermaid-lint from |
 
 ### About `version`
@@ -90,7 +90,7 @@ To take CLI patch releases as they are published, pass a range:
 ```yaml
 - uses: jasonworden/mermaid-lint-action@v1
   with:
-    version: '^0.86.3'
+    version: '^0.88.0'
 ```
 
 To track the latest CLI instead, pass an empty string:
