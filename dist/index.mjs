@@ -28770,23 +28770,55 @@ module.exports = { buildAnnotations };
 
 const CLI_PACKAGE = '@mermaid-lint/cli';
 
+/** The CLI's own arguments, however it is started. */
+function buildCliArgs({ files = '', strict = false } = {}) {
+  const args = ['--format', 'json'];
+  if (strict) args.push('--strict');
+  args.push(...files.split(/\s+/).filter(Boolean));
+  return args;
+}
+
 /**
- * Builds the argv handed to `npx`.
+ * Builds the argv handed to `npx`, for a version other than the bundled one.
  *
- * `version` defaults to one exact CLI release (see action.yml), so an action
- * pinned to a commit or a tag always runs the same linter. A range is passed
- * through to npm as given, and an empty string opts back into "whatever npm
- * says is latest".
+ * A range is passed through to npm as given, and an empty string means
+ * "whatever npm says is latest".
  *
  * @param {{files?: string, strict?: boolean, version?: string}} opts
  * @returns {string[]}
  */
 function buildNpxArgs({ files = '', strict = false, version = '' } = {}) {
   const spec = version ? `${CLI_PACKAGE}@${version}` : CLI_PACKAGE;
-  const args = ['--yes', spec, '--format', 'json'];
-  if (strict) args.push('--strict');
-  args.push(...files.split(/\s+/).filter(Boolean));
-  return args;
+  return ['--yes', spec, ...buildCliArgs({ files, strict })];
+}
+
+/**
+ * Picks the linter to run. `version` defaults to the bundled release (see
+ * action.yml), which runs from dist/linter with nothing downloaded, on the
+ * same Node that runs the action. Any other value is fetched with npx.
+ *
+ * @param {{files?: string, strict?: boolean, version?: string}} opts
+ * @param {{version: string, path: string, node: string}} bundled
+ * @returns {{command: string, args: string[]}}
+ */
+function buildCommand(opts, bundled) {
+  if (opts.version === bundled.version) {
+    return { command: bundled.node, args: [bundled.path, ...buildCliArgs(opts)] };
+  }
+  return { command: 'npx', args: buildNpxArgs(opts) };
+}
+
+/**
+ * Wraps a command for `exec.exec`, which reads its first argument as a command
+ * line and splits it on spaces. Without the quotes, a runner installed under
+ * a path with a space in it (`C:\Program Files`, `/Users/Jo Doe`) would have
+ * its Node cut in two.
+ *
+ * @param {string} command
+ * @returns {string}
+ */
+function quoteCommand(command) {
+  return `"${command.replaceAll('"', '\\"')}"`;
 }
 
 /**
@@ -28815,7 +28847,7 @@ function formatSummary(summary) {
     + `${summary.errors} error(s), ${summary.warnings} warning(s)`;
 }
 
-module.exports = { CLI_PACKAGE, buildNpxArgs, readSummary, formatSummary };
+module.exports = { CLI_PACKAGE, buildCommand, buildNpxArgs, quoteCommand, readSummary, formatSummary };
 
 
 /***/ })
@@ -28859,6 +28891,12 @@ module.exports = { CLI_PACKAGE, buildNpxArgs, readSummary, formatSummary };
 /************************************************************************/
 var __webpack_exports__ = {};
 
+;// CONCATENATED MODULE: external "node:fs"
+const external_node_fs_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("node:fs");
+;// CONCATENATED MODULE: external "node:path"
+const external_node_path_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("node:path");
+// EXTERNAL MODULE: external "node:url"
+var external_node_url_ = __nccwpck_require__(3136);
 ;// CONCATENATED MODULE: external "os"
 const external_os_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("os");
 ;// CONCATENATED MODULE: ./node_modules/@actions/core/lib/utils.js
@@ -31814,18 +31852,28 @@ var cli = __nccwpck_require__(262);
 
 
 
+
+
+
+/** The linter that scripts/build-linter.js puts beside this file in dist/. */
+function bundledLinter() {
+  const dir = (0,external_node_path_namespaceObject.join)((0,external_node_path_namespaceObject.dirname)((0,external_node_url_.fileURLToPath)(import.meta.url)), 'linter', 'node_modules', '@mermaid-lint', 'cli');
+  const { version } = JSON.parse((0,external_node_fs_namespaceObject.readFileSync)((0,external_node_path_namespaceObject.join)(dir, 'package.json'), 'utf8'));
+  return { version, path: (0,external_node_path_namespaceObject.join)(dir, 'dist', 'cli.js'), node: process.execPath };
+}
+
 async function run() {
-  // No trim: buildNpxArgs splits on whitespace and drops empties.
+  // No trim: buildCliArgs splits on whitespace and drops empties.
   const files = getInput('files');
   const strict = getBooleanInput('strict');
   const version = getInput('version').trim();
   const workingDir = getInput('working-directory').trim() || '.';
 
-  const args = (0,cli.buildNpxArgs)({ files, strict, version });
+  const { command, args } = (0,cli.buildCommand)({ files, strict, version }, bundledLinter());
 
   let stdout = '';
   let stderr = '';
-  const exitCode = await exec_exec('npx', args, {
+  const exitCode = await exec_exec((0,cli.quoteCommand)(command), args, {
     cwd: workingDir,
     ignoreReturnCode: true,
     silent: true,

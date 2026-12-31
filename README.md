@@ -36,8 +36,11 @@ jobs:
 flowchart TD
     A[Workflow step] --> B[action.yml]
     B --> C[dist/index.mjs]
-    C --> D[npx @mermaid-lint/cli --format json]
-    D --> E{Parsed OK?}
+    C --> V{version input}
+    V -->|the bundled one, by default| D[dist/linter]
+    V -->|any other| N[npx @mermaid-lint/cli]
+    D --> E{JSON report?}
+    N --> E
     E -->|no| F[Report unexpected output]
     E -->|yes| G[buildAnnotations]
     G --> H[core.error / core.warning]
@@ -48,16 +51,19 @@ flowchart TD
     J -->|non-zero| L[Step fails]
 ```
 
-The action shells out to `@mermaid-lint/cli`, reads its JSON report, and
+The linter, `@mermaid-lint/cli`, ships inside the action, so by default a run
+downloads nothing from npm. The action starts it, reads its JSON report, and
 converts each finding into a GitHub annotation anchored to the right source
 line. The CLI's exit code — not the annotation count — decides pass or fail.
 
 ### Node.js
 
-The action itself runs on GitHub's bundled Node 24 runtime. The CLI it starts
-with `npx` uses whatever `node` is on the runner's `PATH`, and needs **Node 22
-or newer**. GitHub-hosted runners already satisfy this; if your job runs
-`actions/setup-node` before this step, pick 22 or later.
+The action and its bundled linter run on GitHub's own Node 24 runtime, so your
+job needs no Node, and one it sets up for itself is not used.
+
+Only when `version` names another release does the action use `npx`, which
+takes `npx` and `node` from the runner's `PATH`; recent CLI releases need
+**Node 22.12 or newer**.
 
 ## Inputs
 
@@ -65,25 +71,27 @@ or newer**. GitHub-hosted runners already satisfy this; if your job runs
 |---|---|---|---|
 | `files` | No | *(git-tracked *.md / *.mmd / *.mdx)* | Space-separated glob patterns to validate |
 | `strict` | No | `false` | Pass `--strict`, promoting advisory warnings to failures |
-| `version` | No | `0.89.0` | Version of `@mermaid-lint/cli` to run (an exact version or an npm range) |
+| `version` | No | `0.89.0` | Version of `@mermaid-lint/cli` to run. The default is bundled; any other version or npm range is downloaded |
 | `working-directory` | No | `.` | Directory to run mermaid-lint from |
 
 ### About `version`
 
-The default is one exact CLI release, not a range. An action pinned to a commit
-SHA or a release tag therefore always runs the same linter, and a new CLI
-release cannot change the outcome of a build whose own inputs never moved.
-Each action release moves the default to the current CLI, so `@v1` still
+The default is the release bundled in the action, in `dist/linter/`: the CLI,
+mermaid and every other dependency, at the versions in `package-lock.json`.
+An action pinned to a commit SHA therefore pins the whole linter, and:
+
+- nothing is fetched from npm when your job runs, so the step works offline and
+  no package can change under it;
+- npm settings in your repository, such as `min-release-age` or a private
+  registry in `.npmrc`, do not affect it.
+
+CI rebuilds the bundle from the lockfile on every pull request and fails if the
+committed files differ. Each action release moves to the current CLI, so `@v1`
 follows along, one action release at a time.
 
-Why not a range: the action starts the CLI with `npx`, which resolves a range
-when the job runs. Under `^0.86.1` a workflow pinned to a commit SHA of this
-action would still have run whichever `0.86.x` npm served that day, so the pin
-covered the wrapper and not the program that decides whether a diagram is
-valid. npm has no commit pin for a package run this way, but a published
-version cannot be replaced, so an exact version is the counterpart of the SHA
-pin. The CLI's own dependencies are still resolved by npm at run time; of
-those, `mermaid`, which gives the verdict, is pinned exactly by the CLI.
+Any other `version` is downloaded with `npx` when the job runs. npm then
+resolves the CLI's own dependencies too, so prefer the default, or an older
+release of this action, where you can.
 
 To take CLI patch releases as they are published, pass a range:
 
@@ -165,7 +173,7 @@ show GitHub's plain badge and a workflow that runs the CLI directly.
 
 ## Requirements
 
-Requires Node.js 24 (provided by the GitHub-hosted runners).
+A runner that supports `node24` actions, as GitHub-hosted runners do.
 
 ## Development
 
@@ -173,22 +181,40 @@ Requires Node.js 24 (provided by the GitHub-hosted runners).
 npm ci
 npm test              # unit tests: offline, no network
 npm run verify-dist   # rebuild and fail if the committed bundle drifted
-npm run test:integration  # runs the built bundle against the real CLI
+npm run test:integration  # runs the built bundle, linter included
 ```
 
-`dist/` is a committed [ncc](https://github.com/vercel/ncc) bundle, because
-GitHub runs the bundle directly rather than installing dependencies. Any change
-under `src/` therefore needs `npm run build` committed alongside it; CI fails
-the build if the two drift apart. It is marked `linguist-generated` so pull
-request diffs collapse it — a dependency bump rewrites most of the 1 MB file.
+`dist/` is committed, because GitHub runs it directly rather than installing
+dependencies. `npm run build` writes both parts of it:
+
+- `dist/index.mjs`, the action itself, bundled from `src/` with
+  [ncc](https://github.com/vercel/ncc);
+- `dist/linter/`, the linter, bundled from the `@mermaid-lint/cli` in
+  `package-lock.json` by `scripts/build-linter.js` with
+  [esbuild](https://esbuild.github.io), with the licenses of everything in it in
+  `LICENSES.txt`.
+
+Commit the build with any change to `src/` or the lockfile; CI fails if the two
+drift apart. `dist/` is marked `linguist-generated` so pull request diffs
+collapse it.
+
+To move to a new CLI release:
+
+1. `npm install --save-dev --save-exact @mermaid-lint/cli@X.Y.Z`
+2. Set the same version as the `version` default in `action.yml` and in the
+   inputs table above. `npm test` fails if any of these disagree.
+3. `npm run build`, then bump this package's version (see [Releasing](#releasing)).
 
 `npm test` is unit-only so it stays fast and offline. The integration tests
-run the built bundle against the real CLI and assert that annotations land on
+run the built bundle with its real linter and assert that annotations land on
 the right source lines, deriving the expected line by searching the fixture
-rather than hard-coding it. CI also runs the action against its own diagrams
-via `uses: ./`, including a deliberately broken fixture it expects to fail.
-That is not circular — the action depends on the `@mermaid-lint/cli` npm
-package, which has no dependency back on this repository.
+rather than hard-coding it. They also run a copy of `dist/` on its own, with
+an `npx` that records any call, to prove the default downloads nothing. CI
+then runs the action against its own diagrams via `uses: ./`, including a
+deliberately broken fixture it expects to fail, and once with an older CLI so
+that the `npx` path meets the real npm. That is not circular: the action
+bundles the published `@mermaid-lint/cli` package, which has no dependency back
+on this repository.
 
 ## Releasing
 

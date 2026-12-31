@@ -4,6 +4,8 @@ node_modules/
 
 # The bundle is committed; re-include dist/ in case a global gitignore drops it.
 !dist/
+# The bundled linter is laid out as node_modules; see scripts/build-linter.js.
+!dist/linter/node_modules/
 # ncc emits this next to the bundle; the bundle itself is committed.
 dist/licenses.txt
 

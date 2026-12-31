@@ -17,18 +17,17 @@ inputs:
       already fail the run without this.
     required: false
     default: 'false'
-  # The default is an exact version on purpose, never a range. The CLI is
-  # fetched with npx when the job runs, so a range would let a workflow that
-  # pins this action to a commit SHA run a different linter from one day to
-  # the next. Bump it in a release of its own when a new CLI is published.
+  # The default must equal the version bundled in dist/linter: src/cli.js runs
+  # the bundled linter only on an exact match, and downloads anything else
+  # with npx. test/bundled-version.test.js holds the two together.
   version:
     description: >
-      Version of @mermaid-lint/cli to run. The default is one exact release,
-      so an action pinned to a commit SHA or a release tag always runs the
-      same linter; a new CLI release reaches you with a new action release.
-      An npm range such as ^0.89.0 is accepted too (the CLI is still 0.x,
-      where a caret is patch-only). Set to an empty string to always pull
-      the latest release.
+      Version of @mermaid-lint/cli to run. The default is bundled with the
+      action, so nothing is downloaded from npm and an action pinned to a
+      commit SHA pins the whole linter; a new CLI release reaches you with a
+      new action release. Any other version, an npm range such as ^0.89.0, or
+      an empty string (the latest release) is downloaded with npx when the
+      job runs.
     required: false
     default: '0.89.0'
   working-directory:

@@ -16,7 +16,7 @@ const { resolve } = require('node:path');
 
 const root = resolve(__dirname, '..', '..');
 const BUNDLE = resolve(root, 'dist', 'index.mjs');
-const PINNED_CLI = '0.89.0';
+const PINNED_CLI = require('../../package.json').devDependencies['@mermaid-lint/cli'];
 
 /**
  * Finds a line inside the fixture's mermaid block.

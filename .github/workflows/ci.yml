@@ -32,10 +32,11 @@ jobs:
       - run: npm test
 
       # Rebuilds and fails on drift. dist/ is executed directly by the runner,
-      # so a stale bundle ships source changes that never take effect.
+      # so a stale bundle ships source changes that never take effect. It also
+      # proves dist/linter is what package-lock.json says, unaltered.
       - run: npm run verify-dist
 
-      # Runs the freshly built bundle against the real CLI. Deliberately after
+      # Runs the freshly built bundle and its linter. Deliberately after
       # verify-dist so it exercises a bundle known to match src/.
       - run: npm run test:integration
 
@@ -83,10 +84,9 @@ jobs:
           persist-credentials: false
 
       # Uses the action from this checkout rather than a published ref, so the
-      # code under review is what actually runs. Both cases live in one job so
-      # the second npx invocation hits the first one's warm cache. mermaid.yml
-      # reports this step's outcome on main as the README's mermaid-lint badge,
-      # finding it by this job's and this step's names: rename either there too.
+      # code under review is what actually runs. mermaid.yml reports this
+      # step's outcome on main as the README's mermaid-lint badge, finding it
+      # by this job's and this step's names: rename either there too.
       - name: Lint the README and the clean fixture
         uses: ./
         with:
@@ -115,3 +115,13 @@ jobs:
             echo "::error::Expected 1 error in 1 diagram, got errors=$ERRORS diagrams=$DIAGRAMS."
             exit 1
           fi
+
+      # The only step that downloads. Any version but the bundled one goes
+      # through npx, and the tests only ever hand that path a fake npx; this
+      # runs it against npm. A published version never changes, so the one
+      # here needs no bumping: it only has to differ from the default.
+      - name: Lint the clean fixture with an older CLI, through npx
+        uses: ./
+        with:
+          files: 'test/fixtures/valid.md'
+          version: '0.88.0'
