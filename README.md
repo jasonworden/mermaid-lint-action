@@ -71,7 +71,7 @@ takes `npx` and `node` from the runner's `PATH`; recent CLI releases need
 |---|---|---|---|
 | `files` | No | *(git-tracked *.md / *.mmd / *.mdx)* | Space-separated glob patterns to validate |
 | `strict` | No | `false` | Pass `--strict`, promoting advisory warnings to failures |
-| `version` | No | `0.89.0` | Version of `@mermaid-lint/cli` to run. The default is bundled; any other version or npm range is downloaded |
+| `version` | No | `0.90.0` | Version of `@mermaid-lint/cli` to run. The default is bundled; any other version or npm range is downloaded |
 | `working-directory` | No | `.` | Directory to run mermaid-lint from |
 
 ### About `version`
@@ -98,7 +98,7 @@ To take CLI patch releases as they are published, pass a range:
 ```yaml
 - uses: jasonworden/mermaid-lint-action@v1
   with:
-    version: '^0.89.0'
+    version: '^0.90.0'
 ```
 
 To track the latest CLI instead, pass an empty string:
@@ -179,6 +179,7 @@ A runner that supports `node24` actions, as GitHub-hosted runners do.
 
 ```bash
 npm ci
+npm run typecheck     # check src/ and scripts/ against their JSDoc types
 npm test              # unit tests: offline, no network
 npm run verify-dist   # rebuild and fail if the committed bundle drifted
 npm run test:integration  # runs the built bundle, linter included

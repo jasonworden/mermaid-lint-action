@@ -94,7 +94,7 @@ function evaluateVersionBump({ baseVersion, headVersion, changedPaths }) {
   } catch (err) {
     // Returned rather than thrown so the caller still prints a readable FAIL:
     // a prerelease like 1.2.0-rc.1 is a policy violation, not a crash.
-    return { ok: false, reason: err.message };
+    return { ok: false, reason: err instanceof Error ? err.message : String(err) };
   }
   const affecting = releaseAffectingPaths(changedPaths);
 
@@ -125,6 +125,7 @@ function evaluateVersionBump({ baseVersion, headVersion, changedPaths }) {
   return { ok: true, reason: `${level} bump to ${headVersion} accompanies changes to ${affecting.join(', ')}.` };
 }
 
+/** @param {string[]} args */
 function git(args) {
   return execFileSync('git', args, { cwd: root, encoding: 'utf-8' }).trim();
 }

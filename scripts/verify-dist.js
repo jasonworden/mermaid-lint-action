@@ -19,6 +19,7 @@ const { resolve } = require('node:path');
 
 const root = resolve(__dirname, '..');
 
+/** @param {string[]} args */
 function git(args) {
   return execFileSync('git', args, { cwd: root, encoding: 'utf-8' });
 }

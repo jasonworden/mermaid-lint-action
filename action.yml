@@ -25,11 +25,11 @@ inputs:
       Version of @mermaid-lint/cli to run. The default is bundled with the
       action, so nothing is downloaded from npm and an action pinned to a
       commit SHA pins the whole linter; a new CLI release reaches you with a
-      new action release. Any other version, an npm range such as ^0.89.0, or
+      new action release. Any other version, an npm range such as ^0.90.0, or
       an empty string (the latest release) is downloaded with npx when the
       job runs.
     required: false
-    default: '0.89.0'
+    default: '0.90.0'
   working-directory:
     description: 'Directory to run mermaid-lint from. Defaults to repo root.'
     required: false
