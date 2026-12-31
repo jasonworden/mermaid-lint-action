@@ -210,9 +210,11 @@ run the built bundle with its real linter and assert that annotations land on
 the right source lines, deriving the expected line by searching the fixture
 rather than hard-coding it. They also run a copy of `dist/` on its own, with
 an `npx` that records any call, to prove the default downloads nothing. CI
-then runs the action against its own diagrams via `uses: ./`, including a deliberately broken fixture it expects to fail.
-That is not circular: the action bundles the published `@mermaid-lint/cli`
-package, which has no dependency back on this repository.
+then runs the action against its own diagrams via `uses: ./`, including a
+deliberately broken fixture it expects to fail, and once with an older CLI so
+that the `npx` path meets the real npm. That is not circular: the action
+bundles the published `@mermaid-lint/cli` package, which has no dependency back
+on this repository.
 
 ## Releasing
 

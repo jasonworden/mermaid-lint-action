@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import * as core from '@actions/core';
 import * as exec from '@actions/exec';
 import { buildAnnotations } from './annotate.js';
-import { buildCommand, readSummary, formatSummary } from './cli.js';
+import { buildCommand, quoteCommand, readSummary, formatSummary } from './cli.js';
 
 /** The linter that scripts/build-linter.js puts beside this file in dist/. */
 function bundledLinter() {
@@ -24,7 +24,7 @@ async function run() {
 
   let stdout = '';
   let stderr = '';
-  const exitCode = await exec.exec(command, args, {
+  const exitCode = await exec.exec(quoteCommand(command), args, {
     cwd: workingDir,
     ignoreReturnCode: true,
     silent: true,
