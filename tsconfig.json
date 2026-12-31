@@ -1,0 +1,17 @@
+{
+  // Type-checks the JavaScript in place, from its JSDoc. Nothing is emitted:
+  // dist/ is still built from src/ by ncc (see package.json's "build").
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "es2024",
+    // src/ mixes CommonJS and ES modules and is bundled by ncc.
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": ["src", "scripts"]
+}

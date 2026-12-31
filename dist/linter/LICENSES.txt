@@ -1340,7 +1340,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@mermaid-lint/cli@0.89.0
+@mermaid-lint/cli@0.90.0
 ==============================================================================
 
 MIT License
@@ -1366,7 +1366,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@mermaid-lint/core@0.89.0
+@mermaid-lint/core@0.90.0
 ==============================================================================
 
 MIT License

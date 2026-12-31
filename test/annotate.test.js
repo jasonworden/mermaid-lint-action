@@ -234,3 +234,21 @@ test('missing or unparseable version is treated as the current convention', () =
 test('newer CLI with no error.line still falls back to the fence', () => {
   assert.equal(buildAnnotations(fixtureError('0.53.2', undefined)).errors[0].startLine, 10);
 });
+
+// The CLI named a warning's rule `rule` until 0.70.0 and `ruleId` since. The
+// action read only `rule`, so every warning from a current CLI was annotated
+// "undefined: …".
+const warningNamed = (naming) => ({
+  version: '0.90.0',
+  files: [{ path: 'a.md', diagrams: [{ line: 1, ok: true, warnings: [{ ...naming, message: 'm', line: 2 }] }] }],
+});
+
+test("a warning is named by the CLI's ruleId", () => {
+  const { warnings } = buildAnnotations(warningNamed({ ruleId: 'duplicate-ids' }));
+  assert.equal(warnings[0].message, 'duplicate-ids: m');
+});
+
+test('a warning from a CLI older than 0.70.0 is named by its rule', () => {
+  const { warnings } = buildAnnotations(warningNamed({ rule: 'duplicate-ids' }));
+  assert.equal(warnings[0].message, 'duplicate-ids: m');
+});

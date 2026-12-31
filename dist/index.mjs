@@ -28663,6 +28663,15 @@ module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("util");
 
 
 /**
+ * Turns a diagram's fence line and a reported line into a line of the file.
+ *
+ * @callback ResolveLine
+ * @param {number} fence - line of the opening fence, 1-indexed in the file
+ * @param {number|null|undefined} off - the line the CLI reported, if any
+ * @returns {number}
+ */
+
+/**
  * The CLI has changed how it reports line numbers twice. Measured against
  * test/fixtures/{invalid,warning}.md across every release from 0.35.1:
  *
@@ -28679,6 +28688,8 @@ module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("util");
  * When an offset is absent we can't do better than the fence itself; guessing
  * one line in would put the annotation on the wrong statement.
  */
+
+/** @type {Array<{since: number[], error: ResolveLine, warning: ResolveLine}>} */
 const CONVENTIONS = [
   {
     // >= 0.42.2: both already file line numbers.
@@ -28700,12 +28711,19 @@ const CONVENTIONS = [
   },
 ];
 
-/** @returns {number[]|null} [major, minor, patch], or null if unparseable */
+/**
+ * @param {unknown} version
+ * @returns {number[]|null} [major, minor, patch], or null if unparseable
+ */
 function parseVersion(version) {
   const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(version ?? ''));
   return m ? m.slice(1, 4).map(Number) : null;
 }
 
+/**
+ * @param {number[]} v
+ * @param {number[]} min
+ */
 function isAtLeast(v, min) {
   for (let i = 0; i < 3; i++) {
     if (v[i] !== min[i]) return v[i] > min[i];
@@ -28713,10 +28731,12 @@ function isAtLeast(v, min) {
   return true;
 }
 
+/** @param {unknown} version */
 function conventionFor(version) {
   const v = parseVersion(version);
   if (!v) return CONVENTIONS[0];
-  return CONVENTIONS.find((c) => isAtLeast(v, c.since));
+  // The last convention is since 0.0.0, so one always matches.
+  return CONVENTIONS.find((c) => isAtLeast(v, c.since)) ?? CONVENTIONS[CONVENTIONS.length - 1];
 }
 
 /**
@@ -28728,7 +28748,7 @@ function conventionFor(version) {
  * is one) makes the CLI exit non-zero with or without `--strict`, so suppressing
  * warning annotations would produce a failed job with nothing pointing at why.
  *
- * @param {object} results - Parsed JSON from `mermaid-lint --format json`
+ * @param {import('./report').LintReport} results - Parsed JSON from `mermaid-lint --format json`
  * @returns {{ errors: Array<{message: string, file: string, startLine: number}>,
  *             warnings: Array<{message: string, file: string, startLine: number}> }}
  */
@@ -28736,6 +28756,11 @@ function buildAnnotations(results) {
   const errors = [];
   const warnings = [];
   const convention = conventionFor(results.version);
+  /**
+   * @param {ResolveLine} resolve
+   * @param {number} fence
+   * @param {number|null|undefined} off
+   */
   const toFileLine = (resolve, fence, off) => Math.max(1, resolve(fence, off));
   for (const file of results.files ?? []) {
     for (const diagram of file.diagrams ?? []) {
@@ -28748,7 +28773,7 @@ function buildAnnotations(results) {
       }
       for (const w of diagram.warnings ?? []) {
         warnings.push({
-          message: `${w.rule}: ${w.message}`,
+          message: `${w.ruleId ?? w.rule}: ${w.message}`,
           file: file.path,
           startLine: toFileLine(convention.warning, diagram.line, w.line),
         });
@@ -28825,7 +28850,7 @@ function quoteCommand(command) {
  * Reads the `summary` block defensively — a CLI that bailed early can emit
  * valid JSON with no summary, and reporting zeros beats throwing.
  *
- * @param {object} results
+ * @param {import('./report').LintReport} results
  * @returns {{files: number, diagrams: number, errors: number, warnings: number}}
  */
 function readSummary(results) {

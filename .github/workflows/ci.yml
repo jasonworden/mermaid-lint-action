@@ -29,6 +29,9 @@ jobs:
 
       - run: npm ci
 
+      # Checks src/ and scripts/ against their JSDoc types. Nothing is emitted.
+      - run: npm run typecheck
+
       - run: npm test
 
       # Rebuilds and fails on drift. dist/ is executed directly by the runner,

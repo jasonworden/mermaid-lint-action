@@ -57,7 +57,7 @@ function quoteCommand(command) {
  * Reads the `summary` block defensively — a CLI that bailed early can emit
  * valid JSON with no summary, and reporting zeros beats throwing.
  *
- * @param {object} results
+ * @param {import('./report').LintReport} results
  * @returns {{files: number, diagrams: number, errors: number, warnings: number}}
  */
 function readSummary(results) {

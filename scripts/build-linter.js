@@ -37,7 +37,11 @@ const PACKAGES = [
 const REQUIRE_BANNER = "import { createRequire as __createRequire } from 'node:module';\n"
   + 'const require = __createRequire(import.meta.url);';
 
-/** The folder of the installed package that `file` belongs to. */
+/**
+ * The folder of the installed package that `file` belongs to.
+ *
+ * @param {string} file
+ */
 function packageDirOf(file) {
   const parts = file.split(sep);
   const at = parts.lastIndexOf('node_modules');
@@ -46,7 +50,10 @@ function packageDirOf(file) {
   return parts.slice(0, at + depth).join(sep);
 }
 
-/** @returns {Promise<string[]>} the folders of every package that was inlined */
+/**
+ * @param {{name: string, entry: string, external: string[], splitting?: boolean}} options
+ * @returns {Promise<string[]>} the folders of every package that was inlined
+ */
 async function bundle({ name, entry, external, splitting = false }) {
   const from = join(root, 'node_modules', name);
   const to = join(outRoot, 'node_modules', name);
@@ -72,10 +79,16 @@ async function bundle({ name, entry, external, splitting = false }) {
   writeFileSync(join(to, 'package.json'), `${JSON.stringify(
     { name, version, license, repository, type: 'module', exports: `./${entry}` }, null, 2,
   )}\n`);
-  return Object.keys(result.metafile.inputs).map((f) => packageDirOf(resolve(root, f))).filter(Boolean);
+  return Object.keys(result.metafile.inputs)
+    .map((f) => packageDirOf(resolve(root, f)))
+    .filter((dir) => dir !== undefined);
 }
 
-/** Every license the bundle redistributes; fails when a package has none. */
+/**
+ * Every license the bundle redistributes; fails when a package has none.
+ *
+ * @param {string[]} dirs
+ */
 function licenses(dirs) {
   const seen = new Map();
   for (const dir of dirs) {
