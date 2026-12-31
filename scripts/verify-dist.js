@@ -2,7 +2,8 @@
 'use strict';
 
 /**
- * Fails if the committed bundle differs from a fresh build of src/.
+ * Fails if the committed bundle differs from a fresh build of src/ and
+ * of the linter that package-lock.json pins.
  *
  * GitHub runs dist/index.mjs directly rather than installing dependencies, so a
  * stale bundle ships source changes that silently never take effect. Run via
@@ -25,7 +26,7 @@ function git(args) {
 const status = git(['status', '--porcelain', '--', 'dist/']).trim();
 
 if (!status) {
-  console.log('dist/ is in sync with src/');
+  console.log('dist/ is in sync with src/ and package-lock.json');
   process.exit(0);
 }
 

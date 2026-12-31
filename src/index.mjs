@@ -1,20 +1,30 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as core from '@actions/core';
 import * as exec from '@actions/exec';
 import { buildAnnotations } from './annotate.js';
-import { buildNpxArgs, readSummary, formatSummary } from './cli.js';
+import { buildCommand, readSummary, formatSummary } from './cli.js';
+
+/** The linter that scripts/build-linter.js puts beside this file in dist/. */
+function bundledLinter() {
+  const dir = join(dirname(fileURLToPath(import.meta.url)), 'linter', 'node_modules', '@mermaid-lint', 'cli');
+  const { version } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+  return { version, path: join(dir, 'dist', 'cli.js'), node: process.execPath };
+}
 
 async function run() {
-  // No trim: buildNpxArgs splits on whitespace and drops empties.
+  // No trim: buildCliArgs splits on whitespace and drops empties.
   const files = core.getInput('files');
   const strict = core.getBooleanInput('strict');
   const version = core.getInput('version').trim();
   const workingDir = core.getInput('working-directory').trim() || '.';
 
-  const args = buildNpxArgs({ files, strict, version });
+  const { command, args } = buildCommand({ files, strict, version }, bundledLinter());
 
   let stdout = '';
   let stderr = '';
-  const exitCode = await exec.exec('npx', args, {
+  const exitCode = await exec.exec(command, args, {
     cwd: workingDir,
     ignoreReturnCode: true,
     silent: true,
