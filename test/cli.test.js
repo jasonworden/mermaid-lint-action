@@ -1,7 +1,9 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { CLI_PACKAGE, buildCommand, buildNpxArgs, readSummary, formatSummary } = require('../src/cli.js');
+const {
+  CLI_PACKAGE, buildCommand, buildNpxArgs, quoteCommand, readSummary, formatSummary,
+} = require('../src/cli.js');
 
 const bundled = { version: '1.2.3', path: '/action/dist/linter/cli.js', node: '/runner/node' };
 
@@ -55,6 +57,15 @@ test('any other version is fetched with npx', () => {
       args: buildNpxArgs({ version, files: 'a.md' }),
     });
   }
+});
+
+// What exec.exec makes of the quotes is covered where it runs for real, in
+// test/integration/bundled-linter.test.js.
+test('quoteCommand keeps a path with a space in it in one piece for exec.exec', () => {
+  assert.equal(quoteCommand('npx'), '"npx"');
+  assert.equal(quoteCommand('/Users/Jo Doe/runner/node'), '"/Users/Jo Doe/runner/node"');
+  assert.equal(quoteCommand('C:\\Program Files\\node.exe'), '"C:\\Program Files\\node.exe"');
+  assert.equal(quoteCommand('/odd "name"/node'), '"/odd \\"name\\"/node"');
 });
 
 test('readSummary tolerates a missing summary block', () => {

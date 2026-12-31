@@ -34,8 +34,8 @@ function npxCalls() {
   }
 }
 
-function runAction({ files, version = VERSION }) {
-  const res = spawnSync(process.execPath, [join(dir, 'action', 'dist', 'index.mjs')], {
+function runAction({ files, version = VERSION, node = process.execPath }) {
+  const res = spawnSync(node, [join(dir, 'action', 'dist', 'index.mjs')], {
     cwd: project,
     encoding: 'utf8',
     env: {
@@ -59,6 +59,18 @@ test('the default version runs without npx or anything outside dist/', () => {
   assert.equal(status, 0, stdout);
   assert.match(stdout, /Checked 1 diagram\(s\) in 1 file\(s\)/);
   assert.equal(npxCalls(), '');
+});
+
+// A self-hosted runner can sit under a path with a space in it, and the
+// action starts the linter with the Node it runs on. A copy, because a
+// symlink would be resolved back to the real path.
+test('a Node under a path with a space in it still runs the bundled linter', () => {
+  const node = join(dir, 'my runner', 'node');
+  mkdirSync(join(dir, 'my runner'));
+  cpSync(process.execPath, node);
+  const { stdout, status } = runAction({ files: 'good.md', node });
+  assert.equal(status, 0, stdout);
+  assert.match(stdout, /Checked 1 diagram\(s\) in 1 file\(s\)/);
 });
 
 test('a broken diagram still fails, with an annotation', () => {

@@ -21,7 +21,7 @@ jobs:
     steps:
       # Full commit history so the script can diff against origin/main, but
       # blob:none skips file contents — otherwise every run downloads every
-      # historical revision of the 1 MB committed bundle.
+      # historical revision of the committed dist/, several MB each.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0

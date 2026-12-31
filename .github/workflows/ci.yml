@@ -115,3 +115,13 @@ jobs:
             echo "::error::Expected 1 error in 1 diagram, got errors=$ERRORS diagrams=$DIAGRAMS."
             exit 1
           fi
+
+      # The only step that downloads. Any version but the bundled one goes
+      # through npx, and the tests only ever hand that path a fake npx; this
+      # runs it against npm. A published version never changes, so the one
+      # here needs no bumping: it only has to differ from the default.
+      - name: Lint the clean fixture with an older CLI, through npx
+        uses: ./
+        with:
+          files: 'test/fixtures/valid.md'
+          version: '0.88.0'

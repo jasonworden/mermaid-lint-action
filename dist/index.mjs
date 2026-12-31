@@ -28809,6 +28809,19 @@ function buildCommand(opts, bundled) {
 }
 
 /**
+ * Wraps a command for `exec.exec`, which reads its first argument as a command
+ * line and splits it on spaces. Without the quotes, a runner installed under
+ * a path with a space in it (`C:\Program Files`, `/Users/Jo Doe`) would have
+ * its Node cut in two.
+ *
+ * @param {string} command
+ * @returns {string}
+ */
+function quoteCommand(command) {
+  return `"${command.replaceAll('"', '\\"')}"`;
+}
+
+/**
  * Reads the `summary` block defensively — a CLI that bailed early can emit
  * valid JSON with no summary, and reporting zeros beats throwing.
  *
@@ -28834,7 +28847,7 @@ function formatSummary(summary) {
     + `${summary.errors} error(s), ${summary.warnings} warning(s)`;
 }
 
-module.exports = { CLI_PACKAGE, buildCommand, buildNpxArgs, readSummary, formatSummary };
+module.exports = { CLI_PACKAGE, buildCommand, buildNpxArgs, quoteCommand, readSummary, formatSummary };
 
 
 /***/ })
@@ -31860,7 +31873,7 @@ async function run() {
 
   let stdout = '';
   let stderr = '';
-  const exitCode = await exec_exec(command, args, {
+  const exitCode = await exec_exec((0,cli.quoteCommand)(command), args, {
     cwd: workingDir,
     ignoreReturnCode: true,
     silent: true,
